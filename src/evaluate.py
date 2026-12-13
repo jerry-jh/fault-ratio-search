@@ -1,15 +1,13 @@
-"""testset.csv로 방식별·변형별 Top-1 / Top-3 정확도 계산.
+"""README용 최종 평가표: 대표 설정만 이름 붙여 비교.
+
+- testset.csv (개발 세트 40건, 포털 결과 포함)
+- heldout.csv (사전 동결 후 새로 쓴 30건, 포털 결과 없음)
 
 정답(chart_no)이 여러 개 허용될 때는 '차41-1|차41-2'처럼 | 로 구분.
-portal_rank: 포털 결과 Top-5 안의 정답 순위(1~5), 없으면 0, 아직 미입력이면 빈칸.
+portal_rank: 포털 Top-5 안의 정답 순위(1~5), 없으면 0. '(결과없음)'도 0 → 오답으로 집계.
 
-출력:
-  results/eval.md          방식×변형 정확도 표 (README에 붙여넣기용)
-  results/per_query.csv    질의별 순위 (실패 분석용)
-
-사용:
-  python src/evaluate.py                 # ko-sroberta
-  python src/evaluate.py --model bge-m3
+출력: results/eval.md, results/per_query.csv, results/per_query_heldout.csv
+사용: python src/evaluate.py [--model bge-m3]
 """
 from __future__ import annotations
 
@@ -17,11 +15,11 @@ import argparse
 
 import pandas as pd
 
-from common import RESULTS, TESTSET_PATH, load_charts, norm_chart_no
+from common import DATA, RESULTS, TESTSET_PATH, load_charts, norm_chart_no, tokenize, tokenize_ws
 from retriever import BM25Retriever, EmbedRetriever, Searcher
-from common import tokenize, tokenize_ws
 
 VARIANTS = ["standard", "colloquial", "nospace", "missing"]
+HELDOUT_PATH = DATA / "heldout.csv"
 
 
 def gold_set(s: str) -> set[str]:
@@ -35,32 +33,41 @@ def rank_of(results: list[tuple[dict, float]], gold: set[str]) -> int:
     return 0
 
 
-def build_configs(charts, model: str):
+def build_configs(charts, model: str) -> dict[str, Searcher]:
     bm25 = BM25Retriever(charts, tokenize)
     bm25_ws = BM25Retriever(charts, tokenize_ws)
     emb = EmbedRetriever(charts, model)
-    shared = dict(_bm25=bm25, _bm25_ws=bm25_ws, _embed=emb, embed_model=model)
-    cfg = {}
-    for m in ["bm25_ws", "bm25", "embed", "hybrid"]:
-        cfg[m] = Searcher(charts, m, spacing=False, **shared)
-        cfg[m + "+spacing"] = Searcher(charts, m, spacing=True, **shared)
-    return cfg
+    return {
+        "키워드-어절 (bm25_ws)": Searcher(charts, "bm25_ws", _bm25=bm25_ws),
+        "키워드-형태소 (bm25)": Searcher(charts, "bm25", _bm25=bm25),
+        f"임베딩 ({model})": Searcher(charts, "embed", embed_model=model, _embed=emb),
+        "하이브리드": Searcher(charts, "hybrid", embed_model=model, _bm25=bm25, _embed=emb),
+        "하이브리드+필터": Searcher(charts, "hybrid", embed_model=model, filt=True, _bm25=bm25, _embed=emb),
+        "하이브리드+사전+필터 (최종)": Searcher(charts, "hybrid", embed_model=model, expand_q=True, filt=True,
+                                        _bm25=bm25, _embed=emb),
+    }
 
 
-def summarize(df: pd.DataFrame, methods: list[str]) -> pd.DataFrame:
+def evaluate(df: pd.DataFrame, configs: dict[str, Searcher], k: int) -> pd.DataFrame:
+    for name, s in configs.items():
+        ranks, top1 = [], []
+        for text, gold in zip(df.text, df.chart_no):
+            res = s.search(text, k)
+            ranks.append(rank_of(res, gold_set(gold)))
+            top1.append(res[0][0]["chart_no"])
+        df[f"rank_{name}"] = ranks
+        df[f"top1_{name}"] = top1
+    return df
+
+
+def summarize(df: pd.DataFrame, methods: list[str], groups: list[tuple[str, str]]) -> pd.DataFrame:
     rows = []
     for m in methods:
-        r = df[f"rank_{m}"]
-        valid = r.notna()
-        row = {"method": m, "n": int(valid.sum())}
-        for v in ["all"] + VARIANTS:
-            mask = valid & ((df.variant == v) if v != "all" else True)
-            rr = r[mask]
-            if len(rr) == 0:
-                row[f"{v}@1"] = row[f"{v}@3"] = None
-                continue
-            row[f"{v}@1"] = round(100 * (rr == 1).mean(), 1)
-            row[f"{v}@3"] = round(100 * ((rr >= 1) & (rr <= 3)).mean(), 1)
+        r = pd.to_numeric(df[f"rank_{m}"], errors="coerce")
+        row = {"method": m, "전체": f"{100 * (r == 1).mean():.1f} / {100 * r.between(1, 3).mean():.1f}"}
+        for col, v in groups:
+            rr = r[df[col] == v]
+            row[v] = f"{100 * (rr == 1).mean():.0f} / {100 * rr.between(1, 3).mean():.0f}" if len(rr) else ""
         rows.append(row)
     return pd.DataFrame(rows)
 
@@ -72,36 +79,32 @@ def main():
     a = ap.parse_args()
 
     charts = load_charts()
-    df = pd.read_csv(TESTSET_PATH, dtype=str).fillna("")
-    known = {norm_chart_no(c["chart_no"]) for c in charts}
-    missing_gold = sorted({g for s in df.chart_no for g in gold_set(s)} - known)
-    if missing_gold:
-        print(f"[경고] charts.jsonl에 없는 정답 도표: {missing_gold}")
-
-    methods = ["portal"]
-    # '(결과없음)' = 포털이 결과를 하나도 반환하지 않음 → portal_rank 0, 오답으로 집계
-    df["rank_portal"] = pd.to_numeric(df.portal_rank.replace("", None), errors="coerce")
-    df["top1_portal"] = df.portal_top1
-    no_result = df[df.portal_top1 == "(결과없음)"]
-
-    for name, s in build_configs(charts, a.model).items():
-        ranks, top1 = [], []
-        for text, gold in zip(df.text, df.chart_no):
-            res = s.search(text, a.k)
-            ranks.append(rank_of(res, gold_set(gold)))
-            top1.append(res[0][0]["chart_no"])
-        df[f"rank_{name}"] = ranks
-        df[f"top1_{name}"] = top1
-        methods.append(name)
-
-    table = summarize(df, methods)
+    configs = build_configs(charts, a.model)
+    names = list(configs)
     RESULTS.mkdir(exist_ok=True)
-    df.to_csv(RESULTS / "per_query.csv", index=False, encoding="utf-8-sig")
-    md = f"### 정확도 (%) — embedding={a.model}, Top-{a.k} 검색\n\n" + table.to_markdown(index=False)
-    if len(no_result):
-        md += (f"\n\n포털 '결과없음'(0건 반환): {len(no_result)}건 — "
-               + ", ".join(f"{r.id}" for r in no_result.itertuples()) + " (오답으로 집계)")
-    (RESULTS / "eval.md").write_text(md + "\n", encoding="utf-8")
+
+    # 개발 세트 (포털 포함)
+    dev = pd.read_csv(TESTSET_PATH, dtype=str).fillna("")
+    dev["rank_포털"] = pd.to_numeric(dev.portal_rank.replace("", None), errors="coerce")
+    dev["top1_포털"] = dev.portal_top1
+    dev = evaluate(dev, configs, a.k)
+    dev.to_csv(RESULTS / "per_query.csv", index=False, encoding="utf-8-sig")
+    t_dev = summarize(dev, ["포털"] + names, [("variant", v) for v in VARIANTS])
+    no_result = dev[dev.portal_top1 == "(결과없음)"].id.tolist()
+
+    # held-out (포털 미측정)
+    ho = pd.read_csv(HELDOUT_PATH, dtype=str).fillna("")
+    ho = evaluate(ho, configs, a.k)
+    ho.to_csv(RESULTS / "per_query_heldout.csv", index=False, encoding="utf-8-sig")
+    t_ho = summarize(ho, names, [("seen", "seen"), ("seen", "unseen")] +
+                     [("variant", v) for v in ("standard", "colloquial", "nospace")])
+
+    md = (f"### 개발 세트 (testset.csv, 40건) — Top-1 / Top-3 (%), embedding={a.model}\n\n"
+          + t_dev.to_markdown(index=False)
+          + (f"\n\n포털 '결과없음'(0건 반환) {len(no_result)}건: {', '.join(no_result)} — 오답으로 집계" if no_result else "")
+          + f"\n\n### Held-out (heldout.csv, 30건; seen=기존 10개 유형 13건, unseen=신규 유형 17건)\n\n"
+          + t_ho.to_markdown(index=False) + "\n")
+    (RESULTS / f"eval{'' if a.model == 'sroberta' else '_' + a.model}.md").write_text(md, encoding="utf-8")
     print(md)
 
 

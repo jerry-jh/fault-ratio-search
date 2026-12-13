@@ -1,0 +1,27 @@
+| text     | model    | method   | expand   | filt   |   alpha |   all@1 |   all@3 |   standard@1 |   standard@3 |   colloquial@1 |   colloquial@3 |   nospace@1 |   nospace@3 |   missing@1 |   missing@3 |
+|:---------|:---------|:---------|:---------|:-------|--------:|--------:|--------:|-------------:|-------------:|---------------:|---------------:|------------:|------------:|------------:|------------:|
+| enriched | -        | bm25     | True     | True   |   nan   |    67.5 |    87.5 |           80 |          100 |             60 |             70 |          80 |         100 |          50 |          80 |
+| enriched | sroberta | hybrid   | True     | True   |     0.3 |    67.5 |    82.5 |           80 |           90 |             60 |             80 |          80 |          90 |          50 |          70 |
+| enriched | sroberta | hybrid   | True     | True   |     0.5 |    57.5 |    77.5 |           70 |           80 |             50 |             80 |          80 |          90 |          30 |          60 |
+| base     | sroberta | hybrid   | True     | True   |     0.3 |    55   |    82.5 |           60 |           90 |             70 |             80 |          60 |          90 |          30 |          70 |
+| base     | sroberta | hybrid   | True     | False  |     0.3 |    55   |    77.5 |           60 |           80 |             70 |             80 |          60 |          90 |          30 |          60 |
+| enriched | -        | bm25     | True     | False  |   nan   |    52.5 |    77.5 |           60 |          100 |             40 |             60 |          60 |         100 |          50 |          50 |
+| enriched | sroberta | hybrid   | True     | False  |     0.3 |    52.5 |    75   |           70 |           90 |             50 |             60 |          50 |          90 |          40 |          60 |
+| base     | sroberta | hybrid   | True     | True   |     0.5 |    50   |    82.5 |           50 |           90 |             70 |             80 |          60 |          90 |          20 |          70 |
+| base     | -        | bm25     | True     | True   |   nan   |    50   |    80   |           50 |           90 |             60 |             80 |          50 |          90 |          40 |          60 |
+| short    | sroberta | hybrid   | True     | True   |     0.3 |    50   |    80   |           60 |           90 |             50 |             80 |          60 |          90 |          30 |          60 |
+| base     | sroberta | hybrid   | True     | False  |     0.5 |    50   |    77.5 |           50 |           80 |             70 |             80 |          60 |          90 |          20 |          60 |
+| base     | sroberta | hybrid   | True     | False  |     0.7 |    50   |    75   |           50 |           90 |             70 |             70 |          60 |          80 |          20 |          60 |
+| short    | sroberta | hybrid   | True     | False  |     0.3 |    50   |    70   |           60 |           80 |             50 |             80 |          60 |          80 |          30 |          40 |
+| base     | sroberta | hybrid   | True     | True   |     0.7 |    47.5 |    75   |           50 |           90 |             60 |             70 |          60 |          90 |          20 |          50 |
+| base     | -        | bm25     | True     | False  |   nan   |    47.5 |    72.5 |           50 |           80 |             60 |             80 |          50 |          80 |          30 |          50 |
+| base     | -        | bm25     | False    | False  |   nan   |    47.5 |    60   |           70 |           90 |             30 |             40 |          70 |          90 |          20 |          20 |
+| base     | -        | bm25     | False    | True   |   nan   |    47.5 |    60   |           70 |           90 |             30 |             40 |          70 |          90 |          20 |          20 |
+| base     | sroberta | hybrid   | False    | False  |     0.3 |    47.5 |    60   |           70 |           90 |             30 |             40 |          70 |          90 |          20 |          20 |
+| short    | -        | bm25     | True     | True   |   nan   |    45   |    77.5 |           50 |           90 |             50 |             70 |          50 |          90 |          30 |          60 |
+| short    | sroberta | hybrid   | True     | True   |     0.5 |    45   |    77.5 |           60 |           90 |             40 |             80 |          60 |          80 |          20 |          60 |
+| short    | sroberta | hybrid   | True     | False  |     0.5 |    45   |    75   |           60 |           90 |             40 |             80 |          60 |          90 |          20 |          40 |
+| short    | -        | bm25     | True     | False  |   nan   |    45   |    67.5 |           50 |           80 |             50 |             70 |          50 |          80 |          30 |          40 |
+| base     | sroberta | hybrid   | False    | True   |     0.3 |    45   |    60   |           60 |           90 |             30 |             40 |          70 |          90 |          20 |          20 |
+| short    | -        | bm25     | False    | True   |   nan   |    45   |    60   |           70 |           90 |             30 |             40 |          70 |          90 |          10 |          20 |
+| base     | sroberta | hybrid   | False    | False  |     0.5 |    45   |    57.5 |           60 |           80 |             30 |             40 |          70 |          90 |          20 |          20 |
