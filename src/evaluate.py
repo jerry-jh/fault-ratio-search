@@ -95,8 +95,12 @@ def main():
     # held-out (포털 미측정)
     ho = pd.read_csv(HELDOUT_PATH, dtype=str).fillna("")
     ho = evaluate(ho, configs, a.k)
+    ho_methods = names
+    if "portal_rank" in ho and (ho.portal_rank != "").any():  # 포털 결과를 입력했으면 포털 줄 추가
+        ho["rank_포털"] = pd.to_numeric(ho.portal_rank.replace("", None), errors="coerce")
+        ho_methods = ["포털"] + names
     ho.to_csv(RESULTS / "per_query_heldout.csv", index=False, encoding="utf-8-sig")
-    t_ho = summarize(ho, names, [("seen", "seen"), ("seen", "unseen")] +
+    t_ho = summarize(ho, ho_methods, [("seen", "seen"), ("seen", "unseen")] +
                      [("variant", v) for v in ("standard", "colloquial", "nospace")])
 
     md = (f"### 개발 세트 (testset.csv, 40건) — Top-1 / Top-3 (%), embedding={a.model}\n\n"
