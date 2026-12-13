@@ -1,0 +1,7 @@
+pdfplumber
+pymupdf
+rank_bm25
+kiwipiepy          # 형태소 분석 + 띄어쓰기 교정 (pykospacing은 TF 의존이라 Py3.13 미지원 → 대체)
+sentence-transformers
+torch              # CPU 빌드: pip install torch --index-url https://download.pytorch.org/whl/cpu
+pandas
