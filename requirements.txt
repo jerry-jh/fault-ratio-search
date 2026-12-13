@@ -1,5 +1,4 @@
-pdfplumber
-pymupdf
+pypdfium2          # PDF 텍스트 추출 (줄 순서가 가장 안정적)
 rank_bm25
 kiwipiepy          # 형태소 분석 + 띄어쓰기 교정 (pykospacing은 TF 의존이라 Py3.13 미지원 → 대체)
 sentence-transformers
