@@ -24,17 +24,23 @@ def load_charts(path: Path = CHARTS_PATH) -> list[dict]:
         return [json.loads(line) for line in f if line.strip()]
 
 
-def chart_text(c: dict) -> str:
-    """검색 색인에 넣을 도표 텍스트. 수정요소·법규는 노이즈가 커서 제외."""
+def chart_text(c: dict, mode: str = "base") -> str:
+    """검색 색인에 넣을 도표 텍스트. 수정요소·법규는 노이즈가 커서 제외.
+    mode
+      base     : 분류 + 그룹 제목 + 제목 + 사고상황 + 역할
+      short    : 제목 + 역할 + 사고상황 (그룹 제목 제외)
+      enriched : base + 활용시 참고사항 (적용 범위에 일상 상황 예시가 많음)
+    """
     roles = c.get("roles") or {}
-    parts = [
-        c.get("category", ""),
-        c.get("group", ""),
-        c.get("title", ""),
-        c.get("situation", ""),
-        " ".join(f"{k} {v}" for k, v in roles.items()),
-    ]
-    return re.sub(r"\s+", " ", " ".join(p for p in parts if p)).strip()
+    role_txt = " ".join(f"{k} {v}" for k, v in roles.items())
+    if mode == "short":
+        parts = [c.get("title", ""), role_txt, c.get("situation", "")]
+    else:
+        parts = [c.get("category", ""), c.get("group", ""), c.get("title", ""), c.get("situation", ""), role_txt]
+        if mode == "enriched":
+            parts.append(c.get("applicable", "")[:600])
+    text = " ".join(p for p in parts if p).replace("⊙", " ")
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def norm_chart_no(s: str) -> str:
