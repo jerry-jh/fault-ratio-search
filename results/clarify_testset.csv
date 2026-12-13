@@ -1,0 +1,41 @@
+﻿id,variant,asked,answer,before,after
+01-standard,standard,[direction] 상대방은 어느 쪽에서 왔나요? (맞은편 / 옆(측면) 도로 / 같은 방향),같은방향,5,5
+01-colloquial,colloquial,[place] 사고가 난 장소는 어디인가요? (교차로 / 주차장 / 고속도로 / 일반 도로),일반도로,1,1
+01-nospace,nospace,[direction] 상대방은 어느 쪽에서 왔나요? (맞은편 / 옆(측면) 도로 / 같은 방향),같은방향,4,4
+01-missing,missing,[place] 사고가 난 장소는 어디인가요? (교차로 / 주차장 / 고속도로 / 일반 도로),일반도로,2,2
+02-standard,standard,,,1,1
+02-colloquial,colloquial,[place] 사고가 난 장소는 어디인가요? (교차로 / 주차장 / 고속도로 / 일반 도로),일반도로,1,1
+02-nospace,nospace,,,1,1
+02-missing,missing,[place] 사고가 난 장소는 어디인가요? (교차로 / 주차장 / 고속도로 / 일반 도로),일반도로,1,1
+03-standard,standard,,,1,1
+03-colloquial,colloquial,,,1,1
+03-nospace,nospace,,,1,1
+03-missing,missing,[place] 사고가 난 장소는 어디인가요? (교차로 / 주차장 / 고속도로 / 일반 도로),일반도로,2,1
+04-standard,standard,[direction] 상대방은 어느 쪽에서 왔나요? (맞은편 / 옆(측면) 도로 / 같은 방향),,1,1
+04-colloquial,colloquial,[direction] 상대방은 어느 쪽에서 왔나요? (맞은편 / 옆(측면) 도로 / 같은 방향),,1,1
+04-nospace,nospace,[direction] 상대방은 어느 쪽에서 왔나요? (맞은편 / 옆(측면) 도로 / 같은 방향),,1,1
+04-missing,missing,[place] 사고가 난 장소는 어디인가요? (교차로 / 주차장 / 고속도로 / 일반 도로),주차장,2,1
+05-standard,standard,[direction] 상대방은 어느 쪽에서 왔나요? (맞은편 / 옆(측면) 도로 / 같은 방향),측면,3,2
+05-colloquial,colloquial,,,3,3
+05-nospace,nospace,[direction] 상대방은 어느 쪽에서 왔나요? (맞은편 / 옆(측면) 도로 / 같은 방향),측면,3,2
+05-missing,missing,[direction] 상대방은 어느 쪽에서 왔나요? (맞은편 / 옆(측면) 도로 / 같은 방향),측면,2,2
+06-standard,standard,[direction] 상대방은 어느 쪽에서 왔나요? (맞은편 / 옆(측면) 도로 / 같은 방향),측면,1,1
+06-colloquial,colloquial,[direction] 상대방은 어느 쪽에서 왔나요? (맞은편 / 옆(측면) 도로 / 같은 방향),측면,1,1
+06-nospace,nospace,[direction] 상대방은 어느 쪽에서 왔나요? (맞은편 / 옆(측면) 도로 / 같은 방향),측면,1,1
+06-missing,missing,[signal] 사고 장소에 신호등이 있었나요?,없음,0,0
+07-standard,standard,[direction] 상대방은 어느 쪽에서 왔나요? (맞은편 / 옆(측면) 도로 / 같은 방향),측면,2,2
+07-colloquial,colloquial,,,8,8
+07-nospace,nospace,[direction] 상대방은 어느 쪽에서 왔나요? (맞은편 / 옆(측면) 도로 / 같은 방향),측면,2,2
+07-missing,missing,[signal] 사고 장소에 신호등이 있었나요?,없음,6,3
+08-standard,standard,[direction] 상대방은 어느 쪽에서 왔나요? (맞은편 / 옆(측면) 도로 / 같은 방향),같은방향,2,1
+08-colloquial,colloquial,[place] 사고가 난 장소는 어디인가요? (교차로 / 주차장 / 고속도로 / 일반 도로),주차장,1,1
+08-nospace,nospace,[place] 사고가 난 장소는 어디인가요? (교차로 / 주차장 / 고속도로 / 일반 도로),주차장,2,2
+08-missing,missing,[place] 사고가 난 장소는 어디인가요? (교차로 / 주차장 / 고속도로 / 일반 도로),주차장,2,2
+09-standard,standard,[direction] 상대방은 어느 쪽에서 왔나요? (맞은편 / 옆(측면) 도로 / 같은 방향),같은방향,1,1
+09-colloquial,colloquial,,,1,1
+09-nospace,nospace,[direction] 상대방은 어느 쪽에서 왔나요? (맞은편 / 옆(측면) 도로 / 같은 방향),같은방향,1,1
+09-missing,missing,[place] 사고가 난 장소는 어디인가요? (교차로 / 주차장 / 고속도로 / 일반 도로),고속도로,1,1
+10-standard,standard,,,2,2
+10-colloquial,colloquial,,,6,6
+10-nospace,nospace,,,1,1
+10-missing,missing,,,0,0

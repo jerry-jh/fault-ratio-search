@@ -25,19 +25,20 @@ from common import RESULTS, TESTSET_PATH, chart_text, load_charts, norm_chart_no
 ATTRS = {
     "signal": (
         "사고 장소에 신호등이 있었나요?",
-        {"없음": r"교통정리가\s*(이루어지지|행하여지지)\s*않|신호기가?\s*(없|설치되지)",
-         "있음": r"신호기에\s*의해|신호기가?\s*설치된|(녹색|적색|황색|녹색화살표)\s*신호"},
+        {"없음": r"신호등\s*없는|교통정리가\s*(이루어지|행하여지)(지|고\s*있지)\s*않|신호기가?\s*(없|설치되지)",
+         "있음": r"신호등\s*있는|신호기에\s*의해|신호기가?\s*설치된|(녹색|적색|황색|녹색화살표)\s*신호"},
         {"없음": r"신호등?\s*(이|은|도)?\s*없|신호\s*없|비보호",
          "있음": r"신호|파란\s*불|초록\s*불|빨간\s*불|노란\s*불"},
     ),
     "place": (
-        "사고가 난 장소는 어디인가요? (교차로 / 주차장 / 고속도로 / 일반 도로)",
+        "사고가 난 장소는 어디인가요? (교차로 / 주차장·건물 등 도로가 아닌 곳 / 고속도로 / 일반 도로)",
         {"주차장": r"주차장|도로\s*외의?\s*곳|도로가\s*아닌",
          "고속도로": r"고속도로|자동차\s*전용\s*도로",
          "교차로": r"교차로"},
         {"주차장": r"주차장|아파트\s*단지|단지\s*내",
          "고속도로": r"고속도로|자동차\s*전용|톨게이트",
-         "교차로": r"교차로|사거리|삼거리|네거리|오거리"},
+         "교차로": r"교차로|사거리|삼거리|네거리|오거리",
+         "일반도로": r"편도|\d\s*차로|\d\s*차선|갓길|길가|도로\s*가장자리"},
     ),
     "counterpart": (
         "상대방은 무엇이었나요? (자동차 / 오토바이 / 자전거 / 보행자)",
@@ -62,9 +63,20 @@ def _match(text: str, patterns: dict[str, str]) -> str | None:
     return None
 
 
+_PAREN = re.compile(r"\([^)]*\)")
+
+
 def chart_attr(c: dict, attr: str) -> str | None:
-    text = c.get("category", "") + " " + chart_text(c) + " " + c.get("applicable", "")
-    return _match(text, ATTRS[attr][1])
+    """도표 속성값. 구조화된 그룹 제목·도표 제목을 먼저 보고, 없을 때만 사고상황 첫 문장을 본다.
+    (사고상황의 '(고속도로 … 포함)' 같은 괄호 단서와 활용시 참고사항은 오탐이 많아 제외)"""
+    head = " ".join([c.get("category", ""), c.get("group", ""), c.get("title", "")])
+    v = _match(head, ATTRS[attr][1])
+    if v:
+        return v
+    v = _match(_PAREN.sub(" ", c.get("situation", "")), ATTRS[attr][1])
+    if v is None and attr == "place" and c["chart_no"].startswith("차"):
+        return "일반도로"  # 교차로·주차장·고속도로 단서가 없는 차대차 도표
+    return v
 
 
 def query_attr(q: str, attr: str) -> str | None:
@@ -103,49 +115,56 @@ def apply_answer(candidates: list[dict], attr: str, answer: str | None) -> list[
 
 
 # ---------------- 평가 ----------------
-def main():
-    from retriever import Searcher
-
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--method", default="hybrid")
-    ap.add_argument("--spacing", action="store_true")
-    ap.add_argument("--model", default="sroberta")
-    ap.add_argument("-k", type=int, default=5)
-    a = ap.parse_args()
-
-    charts = load_charts()
-    by_no = {norm_chart_no(c["chart_no"]): c for c in charts}
-    s = Searcher(charts, a.method, a.spacing, a.model)
-    df = pd.read_csv(TESTSET_PATH, dtype=str).fillna("")
-
+def evaluate_set(s, df: pd.DataFrame, by_no: dict, pool: int) -> pd.DataFrame:
+    """후보 pool개(기본 10)에서 질문을 고르고, 정답 도표의 속성값으로 답했다고 가정해 재정렬."""
     rows = []
     for _, r in df.iterrows():
         golds = {norm_chart_no(x) for x in r.chart_no.split("|")}
-        cands = [c for c, _ in s.search(r.text, a.k)]
-        before = next((i for i, c in enumerate(cands, 1) if norm_chart_no(c["chart_no"]) in golds), 0)
+        cands = [c for c, _ in s.search(r.text, pool)]
+        pos = lambda cs: next((i for i, c in enumerate(cs, 1) if norm_chart_no(c["chart_no"]) in golds), 0)
+        before = pos(cands)
         q = choose_question(r.text, cands)
         after, asked, ans = before, "", ""
         if q:
             attr, question, _ = q
             gold_chart = by_no.get(next(iter(golds)))
-            ans = chart_attr(gold_chart, attr) if gold_chart else None  # 사용자가 정답대로 답했다고 가정
-            new = apply_answer(cands, attr, ans)
-            after = next((i for i, c in enumerate(new, 1) if norm_chart_no(c["chart_no"]) in golds), 0)
-            asked = question
+            ans = chart_attr(gold_chart, attr) if gold_chart else None  # 사용자가 사실대로 답했다고 가정
+            after = pos(apply_answer(cands, attr, ans))
+            asked = f"[{attr}] {question}"
         rows.append(dict(id=r.id, variant=r.variant, asked=asked, answer=ans or "", before=before, after=after))
+    return pd.DataFrame(rows)
 
-    out = pd.DataFrame(rows)
-    out.to_csv(RESULTS / "clarify_per_query.csv", index=False, encoding="utf-8-sig")
+
+def summarize(out: pd.DataFrame) -> pd.DataFrame:
     summ = []
-    for v in ["all"] + sorted(out.variant.unique()):
+    for v in ["all"] + [x for x in ("standard", "colloquial", "nospace", "missing") if x in set(out.variant)]:
         d = out if v == "all" else out[out.variant == v]
-        summ.append(dict(variant=v, n=len(d), asked=int((d.asked != "").sum()),
-                         before_at1=round(100 * (d.before == 1).mean(), 1),
-                         after_at1=round(100 * (d.after == 1).mean(), 1),
-                         before_at3=round(100 * d.before.between(1, 3).mean(), 1),
-                         after_at3=round(100 * d.after.between(1, 3).mean(), 1)))
-    md = f"### 되묻기 1회 전후 (%) — {a.method}{'+spacing' if a.spacing else ''}\n\n" + pd.DataFrame(summ).to_markdown(index=False)
-    (RESULTS / "clarify.md").write_text(md + "\n", encoding="utf-8")
+        summ.append({"variant": v, "n": len(d), "질문함": int((d.asked != "").sum()),
+                     "Top-1 전→후": f"{100 * (d.before == 1).mean():.0f} → {100 * (d.after == 1).mean():.0f}",
+                     "Top-3 전→후": f"{100 * d.before.between(1, 3).mean():.0f} → {100 * d.after.between(1, 3).mean():.0f}"})
+    return pd.DataFrame(summ)
+
+
+def main():
+    from common import DATA
+    from retriever import Searcher
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default="sroberta")
+    ap.add_argument("--pool", type=int, default=10, help="질문을 고를 후보 수")
+    a = ap.parse_args()
+
+    charts = load_charts()
+    by_no = {norm_chart_no(c["chart_no"]): c for c in charts}
+    # 최종 검색 설정: 하이브리드 + 구어체 사전 + 대상 필터
+    s = Searcher(charts, "hybrid", embed_model=a.model, expand_q=True, filt=True)
+
+    md = f"### 되묻기 1회 전후 (%) — 하이브리드+사전+필터, 후보 {a.pool}개에서 질문 선택\n"
+    for name, path in (("개발 세트", TESTSET_PATH), ("held-out", DATA / "heldout.csv")):
+        out = evaluate_set(s, pd.read_csv(path, dtype=str).fillna(""), by_no, a.pool)
+        out.to_csv(RESULTS / f"clarify_{path.stem}.csv", index=False, encoding="utf-8-sig")
+        md += f"\n#### {name}\n\n" + summarize(out).to_markdown(index=False) + "\n"
+    (RESULTS / "clarify.md").write_text(md, encoding="utf-8")
     print(md)
 
 

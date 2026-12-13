@@ -1,0 +1,71 @@
+﻿set,id,variant,gold,pred,ok,text
+testset,01-standard,standard,A,A,True,편도 3차로 도로에서 2차로로 직진하던 중 1차로에서 앞서가던 차량이 제 차로로 진로변경하면서 제 차 앞부분과 충돌했습니다
+testset,01-colloquial,colloquial,A,A,True,쭉 가고 있는데 옆 차선 차가 깜빡이도 없이 훅 끼어들어서 제 차 앞이랑 그 차 뒤쪽이 박았어요
+testset,01-nospace,nospace,A,A,True,편도3차로도로에서2차로로직진하던중1차로에서앞서가던차량이제차로로진로변경하면서제차앞부분과충돌했습니다
+testset,01-missing,missing,A,A,True,옆 차선에서 차선 바꾸던 차랑 제 차가 부딪혔는데 누구 잘못이 더 큰가요
+testset,02-standard,standard,B,B,True,편도 2차로 도로에서 신호대기로 정차해 있던 중 뒤에서 오던 차량이 제 차 후미를 추돌했습니다
+testset,02-colloquial,colloquial,B,B,True,빨간불이라 멈춰 서 있었는데 뒤차가 브레이크를 늦게 밟았는지 제 차 엉덩이를 쾅 박았어요
+testset,02-nospace,nospace,B,B,True,편도2차로도로에서신호대기로정차해있던중뒤에서오던차량이제차후미를추돌했습니다
+testset,02-missing,missing,B,B,True,멈춰 있었는데 뒤에서 오던 차가 제 차를 그대로 들이받았어요
+testset,03-standard,standard,A,A,True,일반 도로 가장자리에 비상등을 켜고 주차해 두었는데 같은 방향으로 진행하던 차량이 제 차 뒤를 추돌했습니다
+testset,03-colloquial,colloquial,A,A,True,갓길에 비상깜빡이 켜고 잠깐 세워놨는데 뒤에서 오던 차가 그냥 들이박았어요
+testset,03-nospace,nospace,A,A,True,일반도로가장자리에비상등을켜고주차해두었는데같은방향으로진행하던차량이제차뒤를추돌했습니다
+testset,03-missing,missing,A,A,True,차를 잠깐 세워 두고 있었는데 지나가던 차가 와서 제 차를 박았어요
+testset,04-standard,standard,A,A,True,주차장 통로를 주행하던 중 주차구획에서 후진으로 출차하던 차량과 충돌했습니다
+testset,04-colloquial,colloquial,A,A,True,마트 주차장에서 천천히 지나가는데 주차돼 있던 차가 갑자기 후진으로 빠지면서 제 차 옆구리를 박았어요
+testset,04-nospace,nospace,A,A,True,주차장통로를주행하던중주차구획에서후진으로출차하던차량과충돌했습니다
+testset,04-missing,missing,A,A,True,천천히 가고 있는데 세워져 있던 차가 갑자기 빠져나오면서 제 차 옆을 박았어요
+testset,05-standard,standard,A,A,True,신호등이 없는 교차로에서 직진하던 중 오른쪽 도로에서 좌회전하며 진입한 차량과 충돌했습니다
+testset,05-colloquial,colloquial,A,A,True,신호등 없는 사거리에서 쭉 가는데 오른쪽 골목에서 차가 좌회전하면서 튀어나와 부딪혔어요
+testset,05-nospace,nospace,A,A,True,신호등이없는교차로에서직진하던중오른쪽도로에서좌회전하며진입한차량과충돌했습니다
+testset,05-missing,missing,A,A,True,교차로에서 직진하는데 오른쪽 길에서 좌회전하던 차랑 부딪혔어요
+testset,06-standard,standard,A,?,False,신호등이 없고 도로 폭이 같은 교차로에서 직진하던 중 왼쪽 도로에서 직진해 오던 차량과 충돌했습니다
+testset,06-colloquial,colloquial,A,?,False,신호 없는 네거리에서 그냥 직진했는데 왼쪽 길에서 쌩 달려온 차랑 꽝 부딪혔어요
+testset,06-nospace,nospace,A,?,False,신호등이없고도로폭이같은교차로에서직진하던중왼쪽도로에서직진해오던차량과충돌했습니다
+testset,06-missing,missing,A,?,False,교차로에서 직진하다가 옆길에서 직진해 오던 차랑 부딪혔어요
+testset,07-standard,standard,A,A,True,신호등이 없는 교차로에서 우회전하던 중 왼쪽 도로에서 직진해 온 차량과 충돌했습니다
+testset,07-colloquial,colloquial,A,A,True,신호등 없는 사거리에서 오른쪽으로 꺾는데 왼쪽에서 직진으로 오던 차가 와서 박았어요
+testset,07-nospace,nospace,A,A,True,신호등이없는교차로에서우회전하던중왼쪽도로에서직진해온차량과충돌했습니다
+testset,07-missing,missing,A,A,True,교차로에서 우회전하다가 직진하던 차랑 부딪혔어요 과실이 어떻게 되나요
+testset,08-standard,standard,B,B,True,주유소에서 나와 도로로 우회전하여 진입하던 중 도로를 직진하던 차량과 충돌했습니다
+testset,08-colloquial,colloquial,B,B,True,편의점 앞에서 빠져나와 큰길로 오른쪽으로 들어가는데 쭉 오던 차랑 박았어요
+testset,08-nospace,nospace,B,B,True,주유소에서나와도로로우회전하여진입하던중도로를직진하던차량과충돌했습니다
+testset,08-missing,missing,B,?,False,도로로 나가려고 하다가 지나가던 차랑 부딪혔어요 제 과실이 큰가요
+testset,09-standard,standard,A,A,True,고속도로 본선을 주행하던 중 차로가 줄어드는 합류 지점에서 진로를 변경해 들어오던 차량과 충돌했습니다
+testset,09-colloquial,colloquial,A,A,True,고속도로 타고 가는데 합류 구간에서 옆에서 들어오던 차가 밀고 들어와서 긁혔어요
+testset,09-nospace,nospace,A,A,True,고속도로본선을주행하던중차로가줄어드는합류지점에서진로를변경해들어오던차량과충돌했습니다
+testset,09-missing,missing,A,B,False,차선이 하나 없어지는 곳에서 옆에서 들어오던 차랑 부딪혔어요
+testset,10-standard,standard,B,B,True,신호등이 없는 교차로에서 미리 중앙선 쪽으로 붙지 않고 좌회전하던 중 뒤에서 왼쪽으로 직진하던 차량과 충돌했습니다
+testset,10-colloquial,colloquial,B,B,True,신호 없는 사거리에서 왼쪽으로 꺾으려는데 가운데로 안 붙고 꺾다가 뒤에서 왼쪽으로 쭉 오던 차랑 박았어요
+testset,10-nospace,nospace,B,B,True,신호등이없는교차로에서미리중앙선쪽으로붙지않고좌회전하던중뒤에서왼쪽으로직진하던차량과충돌했습니다
+testset,10-missing,missing,B,B,True,교차로에서 좌회전하는데 뒤에서 오던 차랑 부딪혔어요 누가 잘못인가요
+heldout,H01,colloquial,A,A,True,2차로 달리는데 1차로에 있던 SUV가 갑자기 내 앞으로 들어와서 범퍼끼리 닿았어요
+heldout,H02,colloquial,B,B,True,앞에 차가 서길래 저도 섰는데 뒤에 오던 트럭이 못 멈추고 제 뒤를 받았어요
+heldout,H03,standard,A,A,True,택배 배송 때문에 도로 우측 끝에 차를 정차해 두었는데 뒤에서 오던 승용차가 제 차를 들이받았습니다
+heldout,H04,colloquial,A,A,True,아파트 지하주차장 통로로 가는데 자리에 있던 차가 나오다가 제 차 문짝을 긁었어요
+heldout,H05,nospace,A,B,False,신호없는교차로에서직진중에오른쪽에서좌회전으로들어오는차와부딪혔습니다
+heldout,H06,colloquial,A,?,False,신호 없는 동네 교차로에서 직진하는데 왼편에서 직진하던 차가 들이받았어요 길 넓이는 비슷해요
+heldout,H07,standard,A,A,True,신호등 없는 교차로에서 우측으로 회전하는데 좌측 도로에서 직진하던 차량과 충돌하였습니다
+heldout,H08,colloquial,B,B,True,식당 주차장에서 나와서 도로 오른쪽 방향으로 합류하다가 달려오던 차랑 부딪혔어요
+heldout,H09,standard,A,A,True,도로 공사로 차로가 하나 줄어드는 구간에서 직진하던 중 옆 차로에서 합류하던 차량과 접촉했습니다
+heldout,H10,colloquial,B,B,True,신호등 없는 교차로에서 오른쪽으로 돌려고 하는데 제 오른쪽 옆으로 뒤차가 직진해서 지나가다 박았어요
+heldout,H11,nospace,B,B,True,고속도로에서달리다가뒤차가제차뒤를들이받았어요
+heldout,H12,nospace,A,B,False,직진중인데옆차선에서방향지시등켜고들어오던차량과충돌했습니다
+heldout,H13,standard,A,A,True,신호등이 없는 교차로에서 직진하던 중 맞은편에서 좌회전하던 차량과 충돌했습니다
+heldout,H14,colloquial,A,A,True,직진하고 있는데 반대편에서 유턴하던 차가 제 차 앞을 막으면서 부딪혔어요
+heldout,H15,colloquial,A,?,False,길가에 서 있던 차 옆을 지나가는데 갑자기 운전석 문이 확 열려서 제 차랑 부딪혔어요
+heldout,H16,standard,A,A,True,녹색 신호에 비보호 좌회전을 하던 중 맞은편에서 녹색 신호로 직진하던 차량과 충돌했습니다
+heldout,H17,colloquial,A,?,False,초록불에 교차로 직진하는데 옆에서 빨간불 무시하고 달려온 차가 제 옆을 받았어요
+heldout,H18,colloquial,A,?,False,제 차선으로 가는데 맞은편 차가 중앙선 넘어와서 정면으로 부딪혔어요
+heldout,H19,standard,B,?,False,회전교차로에 진입하던 중 교차로 안에서 회전하던 차량과 충돌했습니다
+heldout,H20,colloquial,A,?,False,중앙선 없는 좁은 골목길에서 마주 오던 차랑 서로 비켜가다가 사이드미러끼리 부딪혔어요
+heldout,H21,colloquial,A,A,True,길가에 세웠다가 다시 출발하는데 옆 차선 차가 제 앞으로 쑥 들어와서 박았어요
+heldout,H22,standard,B,A,False,고속도로에서 앞차와 사고가 나 차로에 정차해 있던 중 뒤에서 오던 차량이 제 차를 다시 추돌했습니다
+heldout,H23,colloquial,A,?,False,3차선 도로에서 저는 왼쪽 차선에서 상대는 오른쪽 차선에서 동시에 가운데 차선으로 들어가다 부딪혔어요
+heldout,H24,colloquial,A,?,False,앞에 가던 트럭에서 짐이 떨어져서 그거 밟고 사고 났어요 제 잘못도 있나요
+heldout,H25,standard,A,A,True,신호가 없는 사거리 교차로에서 좌회전하던 중 맞은편에서 우회전하던 차량과 충돌했습니다
+heldout,H26,colloquial,A,A,True,비보호 좌회전하는데 맞은편에서 우회전하던 차랑 같은 차선으로 들어가다 부딪혔어요
+heldout,H27,colloquial,A,A,True,앞지르기 금지 구간인데 뒤차가 중앙선 넘어 추월하다가 직진하던 제 차를 쳤어요
+heldout,H28,standard,A,A,True,신호등이 있는 교차로에서 녹색 신호에 직진하던 중 맞은편에서 신호를 위반하고 좌회전한 차량과 충돌했습니다
+heldout,H29,standard,B,B,True,주차구역에서 후진으로 빠져나가던 중 주차장 통로를 지나가던 차량과 충돌했습니다
+heldout,H30,colloquial,A,A,True,도로에 잠깐 정차했다가 출발하는데 뒤에서 오던 차가 제 오른쪽으로 추월하다가 부딪혔어요
