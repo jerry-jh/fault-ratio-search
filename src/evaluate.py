@@ -79,7 +79,10 @@ def main():
         print(f"[경고] charts.jsonl에 없는 정답 도표: {missing_gold}")
 
     methods = ["portal"]
+    # '(결과없음)' = 포털이 결과를 하나도 반환하지 않음 → portal_rank 0, 오답으로 집계
     df["rank_portal"] = pd.to_numeric(df.portal_rank.replace("", None), errors="coerce")
+    df["top1_portal"] = df.portal_top1
+    no_result = df[df.portal_top1 == "(결과없음)"]
 
     for name, s in build_configs(charts, a.model).items():
         ranks, top1 = [], []
@@ -95,6 +98,9 @@ def main():
     RESULTS.mkdir(exist_ok=True)
     df.to_csv(RESULTS / "per_query.csv", index=False, encoding="utf-8-sig")
     md = f"### 정확도 (%) — embedding={a.model}, Top-{a.k} 검색\n\n" + table.to_markdown(index=False)
+    if len(no_result):
+        md += (f"\n\n포털 '결과없음'(0건 반환): {len(no_result)}건 — "
+               + ", ".join(f"{r.id}" for r in no_result.itertuples()) + " (오답으로 집계)")
     (RESULTS / "eval.md").write_text(md + "\n", encoding="utf-8")
     print(md)
 
