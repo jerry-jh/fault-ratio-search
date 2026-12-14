@@ -1,0 +1,12 @@
+{
+  "_note": "2026-12-15 동결. test2(최종 검증 세트)를 보기 전에 커밋. 이후 이 설정과 query_rules.py, clarify.py, role.py는 수정하지 않는다.",
+  "method": "hybrid",
+  "embed_model": "sroberta",
+  "alpha": 0.5,
+  "expand_q": true,
+  "filt": true,
+  "text": "base",
+  "spacing": false,
+  "k": 5,
+  "clarify_pool": 10
+}
