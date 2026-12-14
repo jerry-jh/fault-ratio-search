@@ -4,3 +4,4 @@ kiwipiepy          # 형태소 분석 + 띄어쓰기 교정 (pykospacing은 TF �
 sentence-transformers
 torch              # CPU 빌드: pip install torch --index-url https://download.pytorch.org/whl/cpu
 pandas
+tabulate           # pandas to_markdown (결과표 출력)
