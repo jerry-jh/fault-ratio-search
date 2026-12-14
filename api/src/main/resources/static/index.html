@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대화로 과실비율 도표 찾기 — 개선 데모</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #1d2330; --sub: #5b6577; --line: #e2e6ec;
+    --accent: #1f5fbf; --accent-soft: #e8f0fc; --ok: #11795a; --ok-soft: #e4f5ee; --warn: #9a5b00; --warn-soft: #fff4e0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.6 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 20px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  textarea { width: 100%; min-height: 84px; resize: vertical; border: 1px solid var(--line); border-radius: 8px;
+             padding: 10px 12px; font: inherit; }
+  textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: #fff; padding: 6px 12px; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; padding: 8px 18px; font-weight: 600; }
+  button:disabled { opacity: .55; cursor: default; }
+  .chip { font-size: 13px; color: var(--sub); border-radius: 999px; padding: 3px 10px; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .muted { color: var(--sub); font-size: 13px; }
+  .question { margin-top: 16px; background: var(--warn-soft); border-color: #f1d9a8; }
+  .question strong { display: block; margin-bottom: 8px; }
+  .question .opt { background: #fff; }
+  .question .opt:hover { border-color: var(--warn); }
+  .answered { margin-top: 16px; font-size: 13px; color: var(--warn); }
+  ol.results { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card.top { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .rank { font-weight: 700; color: var(--accent); min-width: 1.6em; }
+  .no { font-weight: 700; }
+  .cat { font-size: 12px; color: var(--sub); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; }
+  .moved { font-size: 12px; color: var(--ok); }
+  .title { margin: 2px 0 6px; }
+  .role { background: var(--ok-soft); color: var(--ok); border-radius: 6px; padding: 6px 10px; font-weight: 600; }
+  .pick { background: var(--accent-soft); border-radius: 6px; padding: 8px 10px; }
+  .pick button { margin: 4px 6px 0 0; font-size: 13px; }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; color: var(--sub); font-size: 13px; }
+  .detail { font-size: 13px; color: var(--sub); margin-top: 6px; }
+  .detail table { border-collapse: collapse; margin-top: 6px; }
+  .detail td { border-top: 1px solid var(--line); padding: 2px 10px 2px 0; }
+  .error { margin-top: 16px; background: #fdecec; color: #a12121; border: 1px solid #f3c4c4; border-radius: 8px; padding: 10px 12px; }
+  .notice { margin-top: 28px; font-size: 12px; color: var(--sub); border-top: 1px solid var(--line); padding-top: 12px; }
+  .sr { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>대화로 과실비율 도표 찾기 — 개선 데모</h1>
+  <p class="lead">사고 상황을 평소 말투로 적으면, 과실비율 인정기준 도표 후보와 <b>내가 A·B 중 어느 쪽인지</b>를 알려 줍니다.
+     정보가 부족하면 한 번 되묻습니다.</p>
+
+  <form id="form" class="box">
+    <label for="text" class="sr">사고 상황</label>
+    <textarea id="text" maxlength="300" placeholder="예: 직진하는데 옆차가 깜빡이도 안 켜고 갑자기 끼어들어서 제 차 앞부분이랑 부딪혔어요"></textarea>
+    <div class="row">
+      <button class="primary" id="go" type="submit">도표 찾기</button>
+      <span class="muted">예시:</span>
+      <button type="button" class="chip" data-ex="신호대기로멈춰있었는데뒤차가그대로와서제차뒤를박았어요">띄어쓰기 없음</button>
+      <button type="button" class="chip" data-ex="직진하는데 옆차가 깜빡이도 안 켜고 갑자기 끼어들어서 제 차 앞부분이랑 부딪혔어요">구어체</button>
+      <button type="button" class="chip" data-ex="교차로에서 좌회전하다가 맞은편에서 오던 직진 차랑 부딪혔어요">정보 누락 → 되묻기</button>
+    </div>
+  </form>
+
+  <div id="out" aria-live="polite"></div>
+  <p class="notice" id="notice">개인 학습용 데모입니다. 실제 과실비율은 사고 경위와 수정요소에 따라 달라지며, 이 결과는 법적 효력이 없습니다.</p>
+</main>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const out = $("#out");
+let state = { sessionId: null, prevOrder: null };
+const ATTR_LABEL = { signal: "신호등", place: "장소", counterpart: "상대", direction: "상대 방향" };
+
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = data.detail || (data.errors && data.errors[0]?.defaultMessage) || `요청 실패 (${res.status})`;
+    throw new Error(msg);
+  }
+  return data;
+}
+
+function showError(e) { out.innerHTML = `<div class="error" role="alert">${esc(e.message)}</div>`; }
+
+function busy(on) { document.querySelectorAll("button").forEach(b => b.disabled = on); }
+
+function partyPicker(r) {
+  const opts = r.parties.map(p =>
+    `<button type="button" data-fault="${esc(p.fault ?? "?")}" data-key="${esc(p.key)}" data-desc="${esc(p.description)}">` +
+    `${esc(p.key)}: ${esc(p.description)}</button>`).join("");
+  return `<div class="pick"><div>문장만으로는 어느 쪽인지 확실하지 않아요. 내 쪽을 골라 주세요.</div>${opts}<div class="pick-out"></div></div>`;
+}
+
+function render(data) {
+  state.sessionId = data.sessionId;
+  const prev = state.prevOrder;
+  const answeredAttrs = Object.keys(data.answers || {});
+  let html = "";
+
+  if (data.question) {
+    const q = data.question;
+    html += `<div class="box question"><strong>❓ ${esc(q.text)}</strong>` +
+      q.options.map(o => `<button type="button" class="opt" data-attr="${esc(q.attr)}" data-val="${esc(o)}">${esc(o)}</button> `).join("") +
+      `<button type="button" class="opt" data-attr="${esc(q.attr)}" data-val="">모르겠어요</button>` +
+      `<div class="muted" style="margin-top:6px">답하면 아래 후보 순서가 바뀝니다.</div></div>`;
+  } else if (answeredAttrs.length) {
+    const a = answeredAttrs.map(k => `${ATTR_LABEL[k] || k}: ${data.answers[k] ?? "모름"}`).join(", ");
+    html += `<div class="answered">답(${esc(a)})을 반영해 다시 정렬했습니다.</div>`;
+  }
+
+  if (!data.results.length) {
+    html += `<div class="error">맞는 도표를 찾지 못했습니다. 상대(차·보행자·자전거)와 각자 무엇을 하고 있었는지 적어 주세요.</div>`;
+  }
+  html += `<ol class="results">` + data.results.map(r => {
+    let moved = "";
+    if (prev) {
+      const before = prev.indexOf(r.chartNo);
+      if (before === -1) moved = `<span class="moved">새로 올라옴</span>`;
+      else if (before + 1 > r.rank) moved = `<span class="moved">▲ ${before + 1}위 → ${r.rank}위</span>`;
+    }
+    const role = r.roleSentence ? `<div class="role">${esc(r.roleSentence)}</div>` : partyPicker(r);
+    return `<li class="card ${r.rank === 1 ? "top" : ""}">
+      <div class="head"><span class="rank">${r.rank}</span><span class="no">${esc(r.chartNo)}</span>
+        <span class="cat">${esc(r.category)}</span>${moved}</div>
+      <div class="title">${esc(r.title)}</div>
+      ${role}
+      <details data-no="${esc(r.chartNo)}"><summary>사고 상황·수정요소 보기</summary><div class="detail">${esc(r.situation)}</div></details>
+    </li>`;
+  }).join("") + `</ol>`;
+
+  out.innerHTML = html;
+  $("#notice").textContent = data.notice;
+  state.prevOrder = data.results.map(r => r.chartNo);
+}
+
+$("#form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const text = $("#text").value.trim();
+  if (text.length < 5) { showError(new Error("사고 상황을 5자 이상 적어 주세요.")); return; }
+  busy(true); out.innerHTML = `<p class="muted">찾는 중…</p>`;
+  state.prevOrder = null;
+  try { render(await api("/api/search", { text })); } catch (e) { showError(e); } finally { busy(false); }
+});
+
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  if (b.dataset.ex) { $("#text").value = b.dataset.ex; $("#form").requestSubmit(); return; }
+  if (b.classList.contains("opt")) {
+    busy(true);
+    try {
+      render(await api(`/api/search/${encodeURIComponent(state.sessionId)}/answer`,
+                       { attr: b.dataset.attr, value: b.dataset.val || null }));
+    } catch (e) { showError(e); } finally { busy(false); }
+    return;
+  }
+  if (b.dataset.key) {
+    const pick = b.closest(".pick");
+    pick.querySelector(".pick-out").innerHTML =
+      `<div class="role" style="margin-top:8px">당신은 ${esc(b.dataset.key)}(${esc(b.dataset.desc)}), 기본과실 ${esc(b.dataset.fault)}%</div>`;
+  }
+});
+
+// 상세: 처음 펼칠 때 도표 전체를 불러온다
+document.addEventListener("toggle", async ev => {
+  const d = ev.target;
+  if (d.tagName !== "DETAILS" || !d.open || d.dataset.loaded) return;
+  d.dataset.loaded = "1";
+  try {
+    const c = await api(`/api/charts/${encodeURIComponent(d.dataset.no)}`);
+    const base = Object.entries(c.base_fault || {}).map(([k, v]) => `${k} ${v}%`).join(" · ");
+    const mods = (c.modifiers || []).map(m =>
+      `<tr><td>${esc(m.party || "")}</td><td>${esc(m.name)}</td><td>${esc(m.value)}</td></tr>`).join("");
+    d.querySelector(".detail").innerHTML =
+      `<div>${esc((c.situation || "").replace(/⊙/g, "").trim())}</div>` +
+      `<div style="margin-top:6px"><b>기본 과실</b> ${esc(base)}</div>` +
+      (mods ? `<table><tr><td><b>대상</b></td><td><b>수정요소</b></td><td><b>가감</b></td></tr>${mods}</table>` : "");
+  } catch (e) { /* 요약만 보여 준다 */ }
+}, true);
+</script>
+</body>
+</html>

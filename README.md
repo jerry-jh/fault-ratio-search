@@ -148,6 +148,41 @@ held-out에서 기존 10개 유형(seen)은 포털이 Top-1 54% vs 46%로 앞섰
 - **포털의 기본 목록**: 띄어쓰기 없는 입력 10건 중 2건은 "일치하는 도표번호가 없습니다"였고, 4건은 점수까지 똑같은 목록(차5-2, 차6-1, 차1-1, 차1-2, 차1-3 / 2·2·1·1·1점)을 받았다. 키워드가 걸리지 않을 때 나오는 기본 목록으로 보인다.
 - 과실비율 인정기준 2023.6 개정판 PDF 기준이며, 실제 심의결정례·판례는 사용하지 않았다. PDF에서 5개 도표(보31, 차1-5, 차3-7, 차3-8, 거43-1)는 사고상황 또는 기본과실을 추출하지 못했다.
 
+## 6. 데모: Spring Boot API + 웹 페이지
+
+평가한 검색 방식을 그대로 서비스 형태로 감쌌다. 검색 로직은 동결된 최종 설정(`config/final.json`)을 그대로 쓴다.
+
+<table>
+  <tr><th>정보가 빠진 문장 → 신호등 유무를 되묻는다</th><th>"있음"을 고르면 후보 순서가 바뀐다</th></tr>
+  <tr>
+    <td><img src="docs/screenshots/demo_1_question.jpg" alt="데모: 되묻기 질문" width="420"></td>
+    <td><img src="docs/screenshots/demo_2_answered.jpg" alt="데모: 답 반영 후 재정렬" width="420"></td>
+  </tr>
+</table>
+
+```
+브라우저 ──► Spring Boot (api/, :8080) ──► Python 검색 엔진 (src/server.py, :8001)
+              · 입력 검증 · 되묻기 세션          · 형태소 BM25 + 임베딩 하이브리드
+              · 도표 정보 조회 · 역할 문장       · 되묻기 질문 선택 · 역할 추론
+              · 오류 응답(ProblemDetail)          (상태 없음: 같은 입력 → 같은 결과)
+```
+
+| API | 설명 |
+|---|---|
+| `POST /api/search` `{"text": "..."}` | 후보 도표 5개 + 내 역할 문장 + (필요하면) 되묻기 질문 1개 |
+| `POST /api/search/{sessionId}/answer` `{"attr": "signal", "value": "있음"}` | 답을 반영해 재정렬. `value: null` = 모르겠어요 |
+| `GET /api/charts/{chartNo}` | 도표 전체 (사고 상황·기본과실·수정요소) |
+| `GET /api/health` | 도표 수, 검색 엔진 상태 |
+
+설계에서 고려한 점
+- **역할 분리**: 임베딩 모델은 Python 생태계에 있으므로 검색만 Python이 맡고, 업무 규칙(입력 검증, 세션, 도표 조회, 응답 형식)은 Spring이 맡는다. 엔진은 상태가 없어서 여러 대로 늘리기 쉽다.
+- **평가한 방식 그대로**: 되묻기는 1회만 허용하고, 질문한 항목과 선택지 밖의 답은 400으로 거절한다. README 3.5에서 측정한 흐름과 다르게 동작하지 않도록 했다.
+- **개인정보**: 사고 문장에는 개인 정보가 섞일 수 있어 로그에 남기지 않는다(길이와 1위 도표만 기록). 세션은 30분 동안 쓰지 않으면 지운다.
+- **장애 처리**: 엔진이 꺼져 있으면 503과 "잠시 후 다시 시도" 메시지를 준다. 오류는 RFC 9457 ProblemDetail 형식이다.
+- **책임 한계 고지**: 모든 응답에 "개인 학습용, 법적 효력 없음" 문구를 붙인다.
+- **테스트 13개**(`api/src/test`): 엔진을 목(mock)으로 두고 실제 도표 데이터로 검색 → 답 → 재질문 거절, 400/404/503, 세션 만료·용량 제한을 검증한다.
+- 한계: 세션을 메모리에 두므로 서버 1대를 가정한다(여러 대면 Redis 등 공유 저장소 필요). 엔진의 역할 추론이 보류하면 화면에서 사용자가 A/B를 직접 고른다.
+
 ## 실행
 
 ```powershell
@@ -161,6 +196,20 @@ python -m venv .venv; .\.venv\Scripts\pip install torch --index-url https://down
 .\.venv\Scripts\python src/role.py          # 역할 매핑 정확도
 .\.venv\Scripts\python src/eval_final.py data/test2.csv   # 동결 설정 최종 검증 → results/final_test2.md
 .\.venv\Scripts\python src/retriever.py "신호없는사거리에서 쭉 가는데 오른쪽 골목에서 차가 좌회전하면서 튀어나와 부딪혔어요" --expand --filt
+```
+
+데모 실행 (JDK 17 필요, 터미널 2개):
+
+```powershell
+.\.venv\Scripts\python -m uvicorn server:app --app-dir src --port 8001
+```
+
+```powershell
+cd api; .\mvnw.cmd spring-boot:run   # http://localhost:8080
+```
+
+```powershell
+cd api; .\mvnw.cmd test             # API 테스트 13개
 ```
 
 ## 데이터 출처

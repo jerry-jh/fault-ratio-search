@@ -1,0 +1,12 @@
+server:
+  port: 8080
+
+app:
+  # 도표 데이터 (PDF 파싱 결과). api/ 에서 실행하는 것을 기준으로 한 상대 경로
+  charts-path: ../data/charts.jsonl
+  engine:
+    base-url: http://localhost:8001
+    timeout: 10s
+  session:
+    ttl: 30m
+    max-sessions: 10000

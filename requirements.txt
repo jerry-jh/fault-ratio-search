@@ -5,3 +5,5 @@ sentence-transformers
 torch              # CPU 빌드: pip install torch --index-url https://download.pytorch.org/whl/cpu
 pandas
 tabulate           # pandas to_markdown (결과표 출력)
+fastapi            # 검색 엔진 서버 (src/server.py)
+uvicorn
